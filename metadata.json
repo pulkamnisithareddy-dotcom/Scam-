@@ -1,0 +1,6 @@
+{
+  "name": "SurakshaNetra AI Agent",
+  "description": "Agentic AI cybersecurity assistant for scam, phishing, SMS, email, URL, and screenshot analysis using Gemini and Model Context Protocol (MCP).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
