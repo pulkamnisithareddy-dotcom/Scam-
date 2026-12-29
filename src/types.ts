@@ -14,6 +14,7 @@ export type AppView =
   | 'screenshot'
   | 'result'
   | 'history'
+  | 'database'
   | 'assistant'
   | 'awareness'
   | 'admin'
@@ -162,4 +163,79 @@ export interface ToolExecutionLog {
   duration_ms: number;
   error_message: string;
   created_at: string;
+}
+
+export interface DatabaseOverview {
+  engine: string;
+  summary: {
+    scanCount: number;
+    signalCount: number;
+    feedbackCount: number;
+    byChannel: Array<{ channel: string; count: number }>;
+  };
+  scans: ScanReport[];
+  signals: Array<{
+    id: string;
+    scanId: string;
+    inputType: string;
+    category: string;
+    severity: 'low' | 'medium' | 'high';
+    title: string;
+    evidence: string;
+    weight: number;
+    createdAt: string;
+  }>;
+  feedback: Array<{
+    id: string;
+    scanId: string;
+    verdict: string;
+    notes: string;
+    inputType: string;
+    riskLevel: string;
+    createdAt: string;
+  }>;
+  adminTotals: { totalUsers: number; totalAllScans: number } | null;
+}
+
+export interface AdminLoginSession {
+  id: string;
+  userId: string;
+  userName: string;
+  email: string;
+  role: 'user' | 'admin';
+  eventType: 'login' | 'register' | 'admin_claim';
+  status: 'active' | 'logged_out' | 'revoked';
+  deviceLabel: string;
+  loginAt: string;
+  lastSeenAt: string;
+  logoutAt: string | null;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  name: string;
+  email: string;
+  role: 'user' | 'admin';
+  createdAt: string;
+  lastLoginAt: string | null;
+  activeSessions: number;
+}
+
+export interface AdminLoginsResponse {
+  currentSessionId: string | null;
+  activeSessions: AdminLoginSession[];
+  loginHistory: AdminLoginSession[];
+  users: AdminUserSummary[];
+}
+
+export interface PhishingCheckSummary {
+  inputType: ScanInputType;
+  riskScore: number;
+  riskLevel: RiskLevel;
+  verificationStatus: 'verified' | 'partial' | 'unverified';
+  extractedUrls: string[];
+  signals: SignalItem[];
+  domainComparison: DomainComparisonItem[];
+  recommendations: string[];
+  sampleText: string;
 }

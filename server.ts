@@ -46,6 +46,64 @@ function rateLimit(maxRequests: number, windowMs: number) {
   };
 }
 
+function summarizeDevice(userAgent?: string): string {
+  const ua = (userAgent || '').toLowerCase();
+  if (!ua) return 'Browser';
+  let browser = 'Browser';
+  if (ua.includes('edg/')) browser = 'Edge';
+  else if (ua.includes('opr/') || ua.includes('opera')) browser = 'Opera';
+  else if (ua.includes('chrome/') && !ua.includes('chromium')) browser = 'Chrome';
+  else if (ua.includes('firefox/')) browser = 'Firefox';
+  else if (ua.includes('safari/') && !ua.includes('chrome/')) browser = 'Safari';
+
+  let os = 'Device';
+  if (ua.includes('iphone')) os = 'iPhone';
+  else if (ua.includes('ipad')) os = 'iPad';
+  else if (ua.includes('android')) os = 'Android';
+  else if (ua.includes('windows')) os = 'Windows';
+  else if (ua.includes('mac os') || ua.includes('macintosh')) os = 'macOS';
+  else if (ua.includes('linux')) os = 'Linux';
+  return `${browser} · ${os}`;
+}
+
+function issueSessionToken(
+  user: { id: string; name: string; email: string; role: 'user' | 'admin' },
+  eventType: 'login' | 'register' | 'admin_claim',
+  req: Request
+): string {
+  const session = db.createLoginSession({
+    userId: user.id,
+    userName: user.name,
+    email: user.email,
+    role: user.role,
+    eventType,
+    deviceLabel: summarizeDevice(req.headers['user-agent']),
+  });
+  return signAuthToken({
+    userId: user.id,
+    email: user.email,
+    name: user.name,
+    role: user.role,
+    sessionId: session.id,
+  });
+}
+
+function formatLoginSessionDto(s: ReturnType<typeof db.getActiveLoginSessions>[number]) {
+  return {
+    id: s.id,
+    userId: s.user_id,
+    userName: s.user_name,
+    email: s.email,
+    role: s.role,
+    eventType: s.event_type,
+    status: s.status,
+    deviceLabel: s.device_label,
+    loginAt: s.login_at,
+    lastSeenAt: s.last_seen_at,
+    logoutAt: s.logout_at,
+  };
+}
+
 function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
   const authHeader = req.headers.authorization;
   if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -58,7 +116,25 @@ function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
     res.status(401).json({ error: 'Session expired or invalid. Please sign in again.' });
     return;
   }
-  req.user = payload;
+  if (payload.sessionId) {
+    const session = db.getLoginSessionById(payload.sessionId);
+    if (!session || session.status !== 'active' || session.user_id !== payload.userId) {
+      res.status(401).json({ error: 'Your session has ended. Please sign in again.' });
+      return;
+    }
+    db.touchLoginSession(session.id);
+  }
+  const liveUser = db.getUserById(payload.userId);
+  if (!liveUser) {
+    res.status(401).json({ error: 'User account not found. Please sign in again.' });
+    return;
+  }
+  req.user = {
+    ...payload,
+    email: liveUser.email,
+    name: liveUser.name,
+    role: liveUser.role,
+  };
   next();
 }
 
@@ -115,7 +191,7 @@ app.post('/api/auth/register', rateLimit(20, 60_000), (req, res) => {
     role: 'user',
     preferredLanguage: parsed.data.preferredLanguage ?? 'en',
   });
-  const token = signAuthToken({ userId: user.id, email: user.email, name: user.name, role: user.role });
+  const token = issueSessionToken(user, 'register', req);
   res.status(201).json({
     token,
     user: {
@@ -154,7 +230,7 @@ app.post('/api/auth/claim-admin', rateLimit(10, 60_000), (req, res) => {
     role: 'admin',
     preferredLanguage: parsed.data.preferredLanguage ?? 'en',
   });
-  const token = signAuthToken({ userId: admin.id, email: admin.email, name: admin.name, role: admin.role });
+  const token = issueSessionToken(admin, 'admin_claim', req);
   res.status(201).json({
     token,
     user: {
@@ -186,7 +262,7 @@ app.post('/api/auth/login', rateLimit(30, 60_000), (req, res) => {
     res.status(401).json({ error: 'Invalid email or password.' });
     return;
   }
-  const token = signAuthToken({ userId: user.id, email: user.email, name: user.name, role: user.role });
+  const token = issueSessionToken(user, 'login', req);
   res.json({
     token,
     user: {
@@ -200,6 +276,13 @@ app.post('/api/auth/login', rateLimit(30, 60_000), (req, res) => {
       createdAt: user.created_at,
     },
   });
+});
+
+app.post('/api/auth/logout', requireAuth, (req: AuthedRequest, res) => {
+  if (req.user?.sessionId) {
+    db.endLoginSessionForUser(req.user.sessionId, req.user.userId);
+  }
+  res.json({ ok: true });
 });
 
 app.get('/api/auth/me', requireAuth, (req: AuthedRequest, res) => {
@@ -439,6 +522,76 @@ app.delete('/api/scans/:id', requireAuth, (req: AuthedRequest, res) => {
   res.json({ ok: true });
 });
 
+// User-scoped Database explorer, backup export, and history reset
+app.get('/api/database/overview', requireAuth, (req: AuthedRequest, res) => {
+  const userId = req.user!.userId;
+  const summary = db.getDatabaseSummaryForUser(userId);
+  const scans = db.getScansForUser(userId, { limit: 60 }).map(formatScanDto);
+  const signals = db.getSignalsForUser(userId, 80).map((s) => ({
+    id: s.id,
+    scanId: s.scan_id,
+    inputType: s.input_type,
+    category: s.category,
+    severity: s.severity,
+    title: s.title,
+    evidence: s.evidence,
+    weight: s.weight,
+    createdAt: s.created_at,
+  }));
+  const feedback = db.getFeedbackForUser(userId, 60).map((f) => ({
+    id: f.id,
+    scanId: f.scan_id,
+    verdict: f.verdict,
+    notes: f.notes,
+    inputType: f.input_type,
+    riskLevel: f.risk_level,
+    createdAt: f.created_at,
+  }));
+  let adminTotals: { totalUsers: number; totalAllScans: number } | null = null;
+  if (req.user!.role === 'admin') {
+    const adminStats = db.getAdminOverviewStats();
+    adminTotals = {
+      totalUsers: adminStats.userCount,
+      totalAllScans: adminStats.totalScans,
+    };
+  }
+
+  res.json({
+    engine: 'SQLite Persistent Storage',
+    summary,
+    scans,
+    signals,
+    feedback,
+    adminTotals,
+  });
+});
+
+app.get('/api/database/backup', requireAuth, (req: AuthedRequest, res) => {
+  const userId = req.user!.userId;
+  const summary = db.getDatabaseSummaryForUser(userId);
+  const scans = db.getScansForUser(userId, { limit: 200 }).map(formatScanDto);
+  const feedback = db.getFeedbackForUser(userId, 200);
+  res.setHeader('Content-Type', 'application/json; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="surakshanetra-database-backup.json"');
+  res.send(
+    JSON.stringify(
+      {
+        exportedAt: new Date().toISOString(),
+        summary,
+        scans,
+        feedback,
+      },
+      null,
+      2
+    )
+  );
+});
+
+app.delete('/api/database/scans', requireAuth, rateLimit(10, 60_000), (req: AuthedRequest, res) => {
+  const removed = db.deleteAllScansForUser(req.user!.userId);
+  res.json({ ok: true, deletedCount: removed });
+});
+
 // User feedback submission
 app.post('/api/feedback', requireAuth, (req: AuthedRequest, res) => {
   const schema = z.object({
@@ -465,10 +618,11 @@ app.post('/api/feedback', requireAuth, (req: AuthedRequest, res) => {
   res.status(201).json(saved);
 });
 
-// AI Security Assistant Chatbot
+// Phishing Detection Assistant Chatbot
 app.post('/api/chat', requireAuth, rateLimit(25, 60_000), async (req: AuthedRequest, res) => {
   const schema = z.object({
-    message: z.string().trim().min(1).max(3000),
+    message: z.string().trim().min(1).max(4000),
+    channel: z.enum(['auto', 'whatsapp', 'sms', 'email', 'call', 'url']).optional(),
     history: z
       .array(
         z.object({
@@ -482,24 +636,51 @@ app.post('/api/chat', requireAuth, rateLimit(25, 60_000), async (req: AuthedRequ
   });
   const parsed = schema.safeParse(req.body);
   if (!parsed.success) {
-    res.status(400).json({ error: 'Please enter a valid message.' });
+    res.status(400).json({ error: 'Please enter a valid message (1–4000 characters).' });
     return;
   }
   const result = await chatWithSecurityAgent({
     message: parsed.data.message,
     history: parsed.data.history ?? [],
     language: parsed.data.language ?? 'en',
+    channel: parsed.data.channel ?? 'auto',
   });
   res.json(result);
 });
 
-// Admin & MCP Health endpoints
+// Admin & MCP Health endpoints (strictly admin-only; regular users receive 403)
 app.get('/api/admin/overview', requireAuth, requireAdmin, async (_req, res) => {
   const tools = await mcpManager.discoverAllTools();
   const servers = mcpManager.getHealth();
   const logs = db.getRecentToolLogs(80);
   const stats = db.getAdminOverviewStats();
   res.json({ servers, tools, logs, stats });
+});
+
+app.get('/api/admin/logins', requireAuth, requireAdmin, (req: AuthedRequest, res) => {
+  const activeSessions = db.getActiveLoginSessions(100).map(formatLoginSessionDto);
+  const loginHistory = db.getLoginHistory(100).map(formatLoginSessionDto);
+  const users = db.getRegisteredUsersSummary();
+  res.json({
+    currentSessionId: req.user?.sessionId ?? null,
+    activeSessions,
+    loginHistory,
+    users,
+  });
+});
+
+app.post('/api/admin/sessions/:sessionId/revoke', requireAuth, requireAdmin, rateLimit(30, 60_000), (req: AuthedRequest, res) => {
+  const sessionId = String(req.params.sessionId || '').trim();
+  if (!sessionId) {
+    res.status(400).json({ error: 'Invalid session ID.' });
+    return;
+  }
+  const revoked = db.endLoginSession(sessionId, 'revoked');
+  if (!revoked) {
+    res.status(404).json({ error: 'Active session not found or already ended.' });
+    return;
+  }
+  res.json({ ok: true });
 });
 
 app.post('/api/admin/mcp/:serverName/toggle', requireAuth, requireAdmin, async (req, res) => {

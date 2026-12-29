@@ -4,6 +4,7 @@ import { AssistantChat } from './components/AssistantChat';
 import { AuthPage } from './components/AuthPage';
 import { AwarenessHub } from './components/AwarenessHub';
 import { Dashboard } from './components/Dashboard';
+import { DatabaseView } from './components/DatabaseView';
 import { LandingPage } from './components/LandingPage';
 import { Layout } from './components/Layout';
 import { ProfileSettings } from './components/ProfileSettings';
@@ -11,7 +12,7 @@ import { RiskResultView } from './components/RiskResultView';
 import { ScanHistory } from './components/ScanHistory';
 import { ScannerWorkbench } from './components/ScannerWorkbench';
 import { SecurityGuard } from './components/SecurityGuard';
-import { SessionLockScreen } from './components/SessionLockScreen';
+import { SecurityLockScreen } from './components/SecurityLockScreen';
 import { WelcomePage } from './components/WelcomePage';
 import type { AppView, Language, RuntimeMeta, ScanReport, UserProfile } from './types';
 import { apiRequest, setAuthToken } from './utils/api';
@@ -35,6 +36,7 @@ export default function App() {
   }, []);
 
   function lockSession() {
+    void apiRequest('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setAuthToken(null);
     setLocked(true);
   }
@@ -72,6 +74,7 @@ export default function App() {
   }
 
   function handleSignOut() {
+    void apiRequest('/api/auth/logout', { method: 'POST' }).catch(() => {});
     setAuthToken(null);
     setUser(null);
     setLocked(false);
@@ -110,8 +113,9 @@ export default function App() {
 
   if (locked) {
     return (
-      <SessionLockScreen
+      <SecurityLockScreen
         user={user}
+        language={language}
         onUnlocked={(updatedUser) => {
           setUser(updatedUser);
           setLocked(false);
@@ -191,7 +195,14 @@ export default function App() {
         />
       )}
 
-      {activeView === 'assistant' && <AssistantChat language={language} />}
+      {activeView === 'database' && (
+        <DatabaseView
+          language={language}
+          onOpenReport={handleOpenReport}
+        />
+      )}
+
+      {activeView === 'assistant' && <AssistantChat language={language} onOpenFullScan={handleOpenReport} />}
 
       {activeView === 'awareness' && <AwarenessHub language={language} />}
 

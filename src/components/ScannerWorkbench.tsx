@@ -363,15 +363,15 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
             <ChannelIcon className="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#2D1628]">{metaByMode.title}</h1>
-            <p className="mt-1 text-sm text-[#5A3550] max-w-2xl">{metaByMode.subtitle}</p>
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">{metaByMode.title}</h1>
+            <p className="mt-1 text-sm text-[#CBD5E1] max-w-2xl">{metaByMode.subtitle}</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => void handlePasteClipboard()}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-300 bg-white px-3 py-1.5 text-xs font-semibold text-teal-800 hover:bg-teal-50 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-teal-500/45 bg-[#112440] px-3 py-1.5 text-xs font-semibold text-teal-200 hover:bg-teal-950/50 transition-colors whitespace-nowrap"
           >
             <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Paste</span>
@@ -382,8 +382,8 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
               onClick={handleToggleVoiceInput}
               className={`inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors whitespace-nowrap ${
                 listening
-                  ? 'border-rose-400 bg-rose-100 text-rose-800'
-                  : 'border-amber-300 bg-white text-amber-800 hover:bg-amber-50'
+                  ? 'border-rose-400 bg-rose-500/20 text-rose-200'
+                  : 'border-amber-500/45 bg-[#112440] text-amber-200 hover:bg-amber-950/45'
               }`}
             >
               {listening ? <MicOff className="h-3.5 w-3.5" aria-hidden="true" /> : <Mic className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -393,14 +393,14 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
           <button
             type="button"
             onClick={handleLoadSample}
-            className="rounded-lg border border-purple-300 bg-white px-3 py-1.5 text-xs font-semibold text-purple-800 hover:bg-purple-50 transition-colors whitespace-nowrap"
+            className="rounded-lg border border-purple-500/45 bg-[#112440] px-3 py-1.5 text-xs font-semibold text-purple-200 hover:bg-purple-950/50 transition-colors whitespace-nowrap"
           >
             {t.loadSample}
           </button>
           <button
             type="button"
             onClick={handleClear}
-            className="rounded-lg border border-pink-200 bg-white px-3 py-1.5 text-xs font-medium text-[#6B4A62] hover:text-pink-800 hover:border-pink-300 transition-colors whitespace-nowrap"
+            className="rounded-lg border border-[#233F6B] bg-[#112440] px-3 py-1.5 text-xs font-medium text-[#94A3B8] hover:text-sky-200 hover:border-[#2D5086] transition-colors whitespace-nowrap"
           >
             {t.clearBtn}
           </button>
@@ -408,7 +408,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
       </div>
 
       {/* Main Scanner Form */}
-      <form onSubmit={handleSubmit} className={`rounded-2xl border ${style.inputBorder} bg-white p-6 space-y-5 shadow-sm`}>
+      <form onSubmit={handleSubmit} className={`rounded-2xl border ${style.inputBorder} bg-[#112440] p-6 space-y-5 shadow-sm`}>
         {(mode === 'sms' || mode === 'whatsapp' || mode === 'call') && (
           <div>
             <label htmlFor="channel-sender" className={`block text-xs font-semibold ${style.labelText}`}>
@@ -417,7 +417,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
                 : mode === 'call'
                 ? 'Caller Number or UPI ID'
                 : 'Sender ID or Phone Number'}{' '}
-              <span className="text-[#8B6B82] font-normal">(optional)</span>
+              <span className="text-[#7D93B2] font-normal">(optional)</span>
             </label>
             <input
               id="channel-sender"
@@ -431,7 +431,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
                   ? 'e.g., +91-99000-00000 or refund@ybl'
                   : 'e.g., AX-BANKMSG or +919800000000'
               }
-              className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-2.5 text-sm text-[#2D1628] placeholder:text-[#9D7893] ${style.focusBorder} focus:outline-none`}
+              className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] ${style.focusBorder} focus:outline-none`}
             />
           </div>
         )}
@@ -448,7 +448,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
                 value={sender}
                 onChange={(e) => setSender(e.target.value)}
                 placeholder="Support Team <alerts@example.com>"
-                className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-2.5 text-sm text-[#2D1628] placeholder:text-[#9D7893] ${style.focusBorder} focus:outline-none`}
+                className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] ${style.focusBorder} focus:outline-none`}
               />
             </div>
             <div>
@@ -461,7 +461,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
                 value={subject}
                 onChange={(e) => setSubject(e.target.value)}
                 placeholder="Urgent: Action required on your account"
-                className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-2.5 text-sm text-[#2D1628] placeholder:text-[#9D7893] ${style.focusBorder} focus:outline-none`}
+                className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] ${style.focusBorder} focus:outline-none`}
               />
             </div>
           </div>
@@ -478,7 +478,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
               onDragLeave={() => setIsDragging(false)}
               onDrop={handleDrop}
               className={`cursor-pointer rounded-xl border border-dashed p-8 text-center transition-colors ${
-                isDragging ? 'border-amber-500 bg-amber-100' : 'border-amber-300 bg-amber-50/60 hover:border-amber-500 hover:bg-amber-50'
+                isDragging ? 'border-amber-500 bg-amber-500/20' : 'border-amber-500/45 bg-amber-950/40 hover:border-amber-500 hover:bg-amber-950/45'
               }`}
             >
               <input
@@ -489,37 +489,37 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
                 className="hidden"
               />
               {ocrLoading ? (
-                <div className="flex flex-col items-center gap-2 text-amber-700">
+                <div className="flex flex-col items-center gap-2 text-amber-300">
                   <Loader2 className="h-7 w-7 animate-spin" aria-hidden="true" />
                   <span className="text-sm font-medium">Extracting text and checking for QR codes locally...</span>
                 </div>
               ) : (
                 <div className="flex flex-col items-center gap-2">
                   <ImageUp className="h-7 w-7 text-amber-600" aria-hidden="true" />
-                  <span className="text-sm font-semibold text-[#2D1628]">Drag &amp; drop or click to upload a screenshot or QR code</span>
-                  <span className="text-xs text-[#6B4A62]">PNG, JPEG, or WebP · Max 6 MB · QR payloads are never visited</span>
+                  <span className="text-sm font-semibold text-[#F1F5F9]">Drag &amp; drop or click to upload a screenshot or QR code</span>
+                  <span className="text-xs text-[#94A3B8]">PNG, JPEG, or WebP · Max 6 MB · QR payloads are never visited</span>
                 </div>
               )}
             </div>
 
             {previewUrl && (
-              <div className="flex flex-col sm:flex-row gap-4 items-start rounded-lg border border-amber-200 bg-amber-50/40 p-3">
+              <div className="flex flex-col sm:flex-row gap-4 items-start rounded-lg border border-amber-500/35 bg-amber-950/40 p-3">
                 <img
                   src={previewUrl}
                   alt="Uploaded screenshot preview"
-                  className="max-h-36 rounded object-contain border border-amber-200"
+                  className="max-h-36 rounded object-contain border border-amber-500/35"
                 />
-                <div className="space-y-1.5 text-xs text-[#4A2B42]">
-                  <div className="inline-flex items-center gap-1.5 text-emerald-700 font-semibold">
+                <div className="space-y-1.5 text-xs text-[#CBD5E1]">
+                  <div className="inline-flex items-center gap-1.5 text-emerald-300 font-semibold">
                     <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Image loaded for inspection</span>
                   </div>
                   {qrPayload && (
-                    <div className="flex items-start gap-2 pt-1 text-teal-800">
+                    <div className="flex items-start gap-2 pt-1 text-teal-200">
                       <QrCode className="h-4 w-4 shrink-0 mt-0.5 text-teal-600" aria-hidden="true" />
                       <div className="break-all">
                         <span className="font-semibold">QR decoded locally (not opened): </span>
-                        <span className="font-mono text-[#2D1628]">{qrPayload}</span>
+                        <span className="font-mono text-[#F1F5F9]">{qrPayload}</span>
                       </div>
                     </div>
                   )}
@@ -528,7 +528,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
             )}
 
             {ocrNotice && (
-              <div className="rounded-lg border border-amber-300 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-900">
+              <div className="rounded-lg border border-amber-500/45 bg-amber-950/45 px-3.5 py-2.5 text-xs text-amber-200">
                 {ocrNotice}
               </div>
             )}
@@ -548,7 +548,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
                 ? 'WhatsApp Message / Forward'
                 : 'Message Content'}
             </label>
-            <span className="font-mono text-[11px] text-[#8B6B82] tabular-nums">{content.length} chars</span>
+            <span className="font-mono text-[11px] text-[#7D93B2] tabular-nums">{content.length} chars</span>
           </div>
           {mode === 'url' ? (
             <input
@@ -558,7 +558,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder={metaByMode.placeholder}
-              className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-3 font-mono text-sm text-[#2D1628] placeholder:text-[#9D7893] ${style.focusBorder} focus:outline-none`}
+              className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-3 font-mono text-sm text-[#F1F5F9] placeholder:text-[#647D9E] ${style.focusBorder} focus:outline-none`}
             />
           ) : (
             <textarea
@@ -568,7 +568,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
               value={content}
               onChange={(e) => setContent(e.target.value)}
               placeholder={metaByMode.placeholder}
-              className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-3 text-sm leading-relaxed text-[#2D1628] placeholder:text-[#9D7893] ${style.focusBorder} focus:outline-none resize-y`}
+              className={`mt-1.5 w-full rounded-lg border ${style.inputBorder} ${style.softTint} px-3.5 py-3 text-sm leading-relaxed text-[#F1F5F9] placeholder:text-[#647D9E] ${style.focusBorder} focus:outline-none resize-y`}
             />
           )}
         </div>
@@ -576,7 +576,7 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
         {/* Quick Channel Safety Tips */}
         <div className={`rounded-xl border ${style.inputBorder} ${style.softTint} p-4 space-y-1.5`}>
           <div className={`text-xs font-semibold ${style.labelText}`}>{style.label} — Quick Check Tips</div>
-          <ul className="space-y-1 text-xs text-[#4A2B42]">
+          <ul className="space-y-1 text-xs text-[#CBD5E1]">
             {CHANNEL_TIPS[mode].map((tip) => (
               <li key={tip} className="flex items-start gap-2">
                 <CheckCircle2 className={`h-3.5 w-3.5 shrink-0 mt-0.5 ${style.iconColor}`} aria-hidden="true" />
@@ -587,14 +587,14 @@ export function ScannerWorkbench({ mode, language, onScanComplete, onSwitchMode 
         </div>
 
         {error && (
-          <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-800">
+          <div role="alert" className="flex items-start gap-2 rounded-lg border border-rose-500/45 bg-rose-950/50 px-3.5 py-2.5 text-xs text-rose-200">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" aria-hidden="true" />
             <span>{error}</span>
           </div>
         )}
 
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-pink-100">
-          <div className="flex items-start gap-2 text-xs text-[#6B4A62] max-w-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-3 border-t border-[#1C3254]">
+          <div className="flex items-start gap-2 text-xs text-[#94A3B8] max-w-lg">
             <ShieldCheck className="h-4 w-4 shrink-0 text-teal-600 mt-0.5" aria-hidden="true" />
             <span>{t.safetyNote}</span>
           </div>

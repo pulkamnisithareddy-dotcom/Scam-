@@ -9,6 +9,7 @@ export interface TokenPayload {
   email: string;
   name: string;
   role: 'user' | 'admin';
+  sessionId?: string;
   exp: number;
 }
 

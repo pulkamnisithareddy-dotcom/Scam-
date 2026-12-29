@@ -238,13 +238,13 @@ export function SecurityGuard({
     <div className="space-y-8">
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#2D1628]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">
             {language === 'te' ? 'సెక్యూరిటీ గార్డ్' : 'Security Guard'}
           </h1>
-          <p className="mt-1.5 text-sm text-[#6B4A62]">
+          <p className="mt-1.5 text-sm text-[#94A3B8]">
             {language === 'te'
               ? 'మీ ఖాతా, బ్రౌజర్ అనుమతులు, పాస్‌వర్డ్ భద్రత మరియు ఆటో-లాక్ రక్షణను ఒకే చోట నియంత్రించండి.'
-              : 'Active account protection, browser permission audit, local password check, and quick session locking.'}
+              : 'Active account protection, browser permission audit, local password check, and quick Security Lock.'}
           </p>
         </div>
 
@@ -254,76 +254,76 @@ export function SecurityGuard({
               void loadGuardStatus();
               void loadBrowserPermissions();
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-pink-300 bg-white px-3.5 py-2 text-xs font-semibold text-pink-800 hover:bg-pink-50 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#2D5086] bg-[#112440] px-3.5 py-2 text-xs font-semibold text-sky-200 hover:bg-[#163055] transition-colors whitespace-nowrap"
           >
             <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Re-check</span>
           </button>
           <button
             onClick={onLockNow}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-pink-600 px-4 py-2 text-xs font-semibold text-white hover:bg-pink-700 transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition-colors whitespace-nowrap"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Lock App Now</span>
+            <span>Security Lock</span>
           </button>
         </div>
       </div>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
+        <div role="alert" className="rounded-xl border border-rose-500/45 bg-rose-950/50 p-4 text-sm text-rose-200">
           {error}
         </div>
       )}
 
       {/* Top Guard Overview Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-5">
-          <div className="text-xs font-medium text-[#5A3550]">Guard Protections</div>
-          <div className="mt-2 font-mono text-2xl font-bold text-emerald-700 tabular-nums">
+        <div className="rounded-xl border border-emerald-500/35 bg-emerald-950/50 p-5">
+          <div className="text-xs font-medium text-[#CBD5E1]">Guard Protections</div>
+          <div className="mt-2 font-mono text-2xl font-bold text-emerald-300 tabular-nums">
             {activeCount} / {protectionItems.length}
           </div>
-          <div className="mt-1 text-xs text-emerald-800">Active server defenses</div>
+          <div className="mt-1 text-xs text-emerald-200">Active server defenses</div>
         </div>
 
-        <div className="rounded-xl border border-purple-200 bg-purple-50 p-5">
-          <div className="text-xs font-medium text-[#5A3550]">MCP Guard Servers</div>
-          <div className="mt-2 font-mono text-2xl font-bold text-purple-700 tabular-nums">
+        <div className="rounded-xl border border-purple-500/35 bg-purple-950/50 p-5">
+          <div className="text-xs font-medium text-[#CBD5E1]">MCP Guard Servers</div>
+          <div className="mt-2 font-mono text-2xl font-bold text-purple-300 tabular-nums">
             {loading ? '—' : `${status?.connectedMcpServers ?? 0} / ${status?.totalMcpServers ?? 3}`}
           </div>
-          <div className="mt-1 text-xs text-purple-800">{status?.activeMcpTools ?? 0} tools ready</div>
+          <div className="mt-1 text-xs text-purple-200">{status?.activeMcpTools ?? 0} tools ready</div>
         </div>
 
-        <div className={`rounded-xl border p-5 ${isHttps ? 'border-teal-200 bg-teal-50' : 'border-amber-200 bg-amber-50'}`}>
-          <div className="text-xs font-medium text-[#5A3550]">Connection Safety</div>
-          <div className={`mt-2 font-mono text-2xl font-bold ${isHttps ? 'text-teal-700' : 'text-amber-700'}`}>
+        <div className={`rounded-xl border p-5 ${isHttps ? 'border-teal-500/35 bg-teal-950/50' : 'border-amber-500/35 bg-amber-950/45'}`}>
+          <div className="text-xs font-medium text-[#CBD5E1]">Connection Safety</div>
+          <div className={`mt-2 font-mono text-2xl font-bold ${isHttps ? 'text-teal-300' : 'text-amber-300'}`}>
             {isHttps ? 'Secure' : 'HTTP'}
           </div>
-          <div className="mt-1 text-xs text-[#4A2B42]">
+          <div className="mt-1 text-xs text-[#CBD5E1]">
             {isHttps ? 'Encrypted or local preview' : 'Unencrypted connection detected'}
           </div>
         </div>
 
-        <div className="rounded-xl border border-pink-200 bg-white p-5">
-          <div className="text-xs font-medium text-[#5A3550]">Auto-Lock Timer</div>
-          <div className="mt-2 font-mono text-2xl font-bold text-pink-700 tabular-nums">
+        <div className="rounded-xl border border-[#233F6B] bg-[#112440] p-5">
+          <div className="text-xs font-medium text-[#CBD5E1]">Auto-Lock Timer</div>
+          <div className="mt-2 font-mono text-2xl font-bold text-sky-300 tabular-nums">
             {autoLockMinutes === 0 ? 'Off' : `${autoLockMinutes} min`}
           </div>
-          <div className="mt-1 text-xs text-[#6B4A62]">Idle protection lock</div>
+          <div className="mt-1 text-xs text-[#94A3B8]">Idle protection lock</div>
         </div>
       </div>
 
       {/* Guard Controls + Clipboard Scanner */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 rounded-2xl border border-pink-200 bg-white p-6 space-y-5">
+        <div className="lg:col-span-7 rounded-2xl border border-[#233F6B] bg-[#112440] p-6 space-y-5">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="h-5 w-5 text-pink-600" aria-hidden="true" />
-            <h2 className="font-display text-base font-semibold text-[#2D1628]">Guard Preferences</h2>
+            <ShieldCheck className="h-5 w-5 text-sky-400" aria-hidden="true" />
+            <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Guard Preferences</h2>
           </div>
 
-          <div className="flex items-start justify-between gap-4 py-3 border-b border-pink-100">
+          <div className="flex items-start justify-between gap-4 py-3 border-b border-[#1C3254]">
             <div>
-              <div className="text-sm font-semibold text-[#2D1628]">Strict Warning Mode</div>
-              <p className="mt-0.5 text-xs text-[#6B4A62]">
+              <div className="text-sm font-semibold text-[#F1F5F9]">Strict Warning Mode</div>
+              <p className="mt-0.5 text-xs text-[#94A3B8]">
                 Highlights even mild warning cues and unverified links prominently across your account.
               </p>
             </div>
@@ -334,11 +334,11 @@ export function SecurityGuard({
               disabled={savingPrefs}
               onClick={() => void handleSavePreferences(!strictGuard, autoLockMinutes)}
               className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full transition-colors ${
-                strictGuard ? 'bg-pink-600' : 'bg-pink-200'
+                strictGuard ? 'bg-sky-500' : 'bg-[#223B63]'
               }`}
             >
               <span
-                className={`inline-block h-4 w-4 transform rounded-full bg-white transition-transform ${
+                className={`inline-block h-4 w-4 transform rounded-full bg-[#112440] transition-transform ${
                   strictGuard ? 'translate-x-6' : 'translate-x-1'
                 }`}
               />
@@ -347,8 +347,8 @@ export function SecurityGuard({
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 py-2">
             <div>
-              <div className="text-sm font-semibold text-[#2D1628]">Idle Auto-Lock Timer</div>
-              <p className="mt-0.5 text-xs text-[#6B4A62]">
+              <div className="text-sm font-semibold text-[#F1F5F9]">Idle Auto-Lock Timer</div>
+              <p className="mt-0.5 text-xs text-[#94A3B8]">
                 Automatically lock the app after inactivity on shared or college computers.
               </p>
             </div>
@@ -357,7 +357,7 @@ export function SecurityGuard({
               disabled={savingPrefs}
               aria-label="Idle auto-lock timer"
               onChange={(e) => void handleSavePreferences(strictGuard, Number(e.target.value))}
-              className="rounded-lg border border-pink-200 bg-[#FFF8FB] px-3 py-2 text-xs font-medium text-[#2D1628] focus:border-pink-500 focus:outline-none"
+              className="rounded-lg border border-[#233F6B] bg-[#0B1930] px-3 py-2 text-xs font-medium text-[#F1F5F9] focus:border-sky-400 focus:outline-none"
             >
               <option value={0}>Off (Manual lock)</option>
               <option value={5}>After 5 minutes</option>
@@ -367,7 +367,7 @@ export function SecurityGuard({
           </div>
 
           {prefsMessage && (
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>{prefsMessage}</span>
             </div>
@@ -375,13 +375,13 @@ export function SecurityGuard({
         </div>
 
         {/* One-Click Clipboard Guard */}
-        <div className="lg:col-span-5 rounded-2xl border border-teal-200 bg-teal-50/60 p-6 flex flex-col justify-between gap-4">
+        <div className="lg:col-span-5 rounded-2xl border border-teal-500/35 bg-teal-950/45 p-6 flex flex-col justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <ClipboardCheck className="h-5 w-5 text-teal-700" aria-hidden="true" />
-              <h2 className="font-display text-base font-semibold text-[#2D1628]">Clipboard Guard</h2>
+              <ClipboardCheck className="h-5 w-5 text-teal-300" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Clipboard Guard</h2>
             </div>
-            <p className="mt-2 text-xs leading-relaxed text-[#4A2B42]">
+            <p className="mt-2 text-xs leading-relaxed text-[#CBD5E1]">
               Copied a suspicious SMS or link? Click below to inspect whatever is currently in your clipboard using MCP security tools — we only read it when you click.
             </p>
           </div>
@@ -396,7 +396,7 @@ export function SecurityGuard({
               {clipboardBusy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <ClipboardCheck className="h-4 w-4" aria-hidden="true" />}
               <span>Scan My Clipboard Now</span>
             </button>
-            {clipboardNotice && <p className="text-xs text-[#4A2B42]">{clipboardNotice}</p>}
+            {clipboardNotice && <p className="text-xs text-[#CBD5E1]">{clipboardNotice}</p>}
           </div>
         </div>
       </div>
@@ -404,12 +404,12 @@ export function SecurityGuard({
       {/* Password Strength Tester + Change Password */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         {/* Local Password Strength Tester */}
-        <div className="rounded-2xl border border-purple-200 bg-purple-50/50 p-6 space-y-4">
+        <div className="rounded-2xl border border-purple-500/35 bg-purple-950/45 p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <KeyRound className="h-5 w-5 text-purple-700" aria-hidden="true" />
+            <KeyRound className="h-5 w-5 text-purple-300" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-base font-semibold text-[#2D1628]">Password Strength Check</h2>
-              <p className="text-xs text-[#6B4A62]">Checked 100% locally in your browser — never sent or saved.</p>
+              <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Password Strength Check</h2>
+              <p className="text-xs text-[#94A3B8]">Checked 100% locally in your browser — never sent or saved.</p>
             </div>
           </div>
 
@@ -419,13 +419,13 @@ export function SecurityGuard({
               value={samplePwd}
               onChange={(e) => setSamplePwd(e.target.value)}
               placeholder="Type a test password pattern (not your real bank password)"
-              className="w-full rounded-lg border border-purple-200 bg-white pl-3.5 pr-10 py-2.5 text-sm text-[#2D1628] placeholder:text-[#9D7893] focus:border-purple-500 focus:outline-none"
+              className="w-full rounded-lg border border-purple-500/35 bg-[#112440] pl-3.5 pr-10 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] focus:border-purple-500 focus:outline-none"
             />
             <button
               type="button"
               onClick={() => setShowSamplePwd((v) => !v)}
               aria-label={showSamplePwd ? 'Hide password' : 'Show password'}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#6B4A62] hover:text-purple-700"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#94A3B8] hover:text-purple-300"
             >
               {showSamplePwd ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
             </button>
@@ -433,10 +433,10 @@ export function SecurityGuard({
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#2D1628]">{pwdCheck.label}</span>
-              <span className="font-mono text-[#6B4A62] tabular-nums">{pwdCheck.score}/100</span>
+              <span className="font-semibold text-[#F1F5F9]">{pwdCheck.label}</span>
+              <span className="font-mono text-[#94A3B8] tabular-nums">{pwdCheck.score}/100</span>
             </div>
-            <div className="h-2 w-full overflow-hidden rounded-full bg-purple-100">
+            <div className="h-2 w-full overflow-hidden rounded-full bg-purple-500/20">
               <div
                 className="h-full rounded-full transition-all duration-200"
                 style={{ width: `${pwdCheck.score}%`, backgroundColor: pwdCheck.color }}
@@ -445,7 +445,7 @@ export function SecurityGuard({
           </div>
 
           {pwdCheck.tips.length > 0 && (
-            <ul className="space-y-1 text-xs text-[#4A2B42]">
+            <ul className="space-y-1 text-xs text-[#CBD5E1]">
               {pwdCheck.tips.map((tip) => (
                 <li key={tip} className="flex items-start gap-1.5">
                   <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-600" aria-hidden="true" />
@@ -457,12 +457,12 @@ export function SecurityGuard({
         </div>
 
         {/* Account Password Update */}
-        <form onSubmit={handleChangePassword} className="rounded-2xl border border-pink-200 bg-white p-6 space-y-4">
+        <form onSubmit={handleChangePassword} className="rounded-2xl border border-[#233F6B] bg-[#112440] p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-pink-600" aria-hidden="true" />
+            <Lock className="h-5 w-5 text-sky-400" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-base font-semibold text-[#2D1628]">Update Account Password</h2>
-              <p className="text-xs text-[#6B4A62]">Requires your current password and updates with salted scrypt hashing.</p>
+              <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Update Account Password</h2>
+              <p className="text-xs text-[#94A3B8]">Requires your current password and updates with salted scrypt hashing.</p>
             </div>
           </div>
 
@@ -472,7 +472,7 @@ export function SecurityGuard({
             value={currentPassword}
             onChange={(e) => setCurrentPassword(e.target.value)}
             placeholder="Current password"
-            className="w-full rounded-lg border border-pink-200 bg-[#FFF8FB] px-3.5 py-2 text-sm text-[#2D1628] placeholder:text-[#9D7893] focus:border-pink-500 focus:outline-none"
+            className="w-full rounded-lg border border-[#233F6B] bg-[#0B1930] px-3.5 py-2 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] focus:border-sky-400 focus:outline-none"
           />
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <input
@@ -482,7 +482,7 @@ export function SecurityGuard({
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               placeholder="New password (8+ chars)"
-              className="w-full rounded-lg border border-pink-200 bg-[#FFF8FB] px-3.5 py-2 text-sm text-[#2D1628] placeholder:text-[#9D7893] focus:border-pink-500 focus:outline-none"
+              className="w-full rounded-lg border border-[#233F6B] bg-[#0B1930] px-3.5 py-2 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] focus:border-sky-400 focus:outline-none"
             />
             <input
               type="password"
@@ -491,13 +491,13 @@ export function SecurityGuard({
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               placeholder="Confirm new password"
-              className="w-full rounded-lg border border-pink-200 bg-[#FFF8FB] px-3.5 py-2 text-sm text-[#2D1628] placeholder:text-[#9D7893] focus:border-pink-500 focus:outline-none"
+              className="w-full rounded-lg border border-[#233F6B] bg-[#0B1930] px-3.5 py-2 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] focus:border-sky-400 focus:outline-none"
             />
           </div>
 
-          {pwdErr && <div className="text-xs text-rose-700">{pwdErr}</div>}
+          {pwdErr && <div className="text-xs text-rose-300">{pwdErr}</div>}
           {pwdMsg && (
-            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700">
+            <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-300">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               <span>{pwdMsg}</span>
             </div>
@@ -506,7 +506,7 @@ export function SecurityGuard({
           <button
             type="submit"
             disabled={pwdSaving}
-            className="inline-flex items-center gap-2 rounded-lg bg-pink-600 px-4 py-2 text-xs font-semibold text-white hover:bg-pink-700 disabled:opacity-60 transition-colors"
+            className="inline-flex items-center gap-2 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-400 disabled:opacity-60 transition-colors"
           >
             {pwdSaving && <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />}
             <span>Change Password</span>
@@ -516,19 +516,19 @@ export function SecurityGuard({
 
       {/* Browser Permissions & Active Backend Guards */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="rounded-xl border border-sky-200 bg-white p-6">
+        <div className="rounded-xl border border-sky-500/35 bg-[#112440] p-6">
           <div className="flex items-center gap-2">
-            <GlobeLock className="h-5 w-5 text-sky-700" aria-hidden="true" />
-            <h2 className="font-display text-base font-semibold text-[#2D1628]">Browser Permission Audit</h2>
+            <GlobeLock className="h-5 w-5 text-sky-300" aria-hidden="true" />
+            <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Browser Permission Audit</h2>
           </div>
-          <p className="mt-1 text-xs text-[#6B4A62]">Live check of permissions currently granted to this site in your browser.</p>
+          <p className="mt-1 text-xs text-[#94A3B8]">Live check of permissions currently granted to this site in your browser.</p>
           <div className="mt-4 divide-y divide-sky-100">
             {permissions.map((perm) => (
               <div key={perm.name} className="py-2.5 flex items-center justify-between gap-4 text-sm">
-                <span className="text-[#2D1628]">{perm.label}</span>
+                <span className="text-[#F1F5F9]">{perm.label}</span>
                 <span
                   className={`text-xs font-semibold capitalize ${
-                    perm.state === 'granted' ? 'text-amber-700' : perm.state === 'denied' ? 'text-emerald-700' : 'text-[#6B4A62]'
+                    perm.state === 'granted' ? 'text-amber-300' : perm.state === 'denied' ? 'text-emerald-300' : 'text-[#94A3B8]'
                   }`}
                 >
                   {perm.state === 'granted' ? 'Allowed' : perm.state === 'denied' ? 'Blocked' : perm.state === 'prompt' ? 'Ask first' : 'Not exposed'}
@@ -538,19 +538,19 @@ export function SecurityGuard({
           </div>
         </div>
 
-        <div className="rounded-xl border border-pink-200 bg-white p-6">
+        <div className="rounded-xl border border-[#233F6B] bg-[#112440] p-6">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-5 w-5 text-emerald-600" aria-hidden="true" />
-            <h2 className="font-display text-base font-semibold text-[#2D1628]">Built-in App Protections</h2>
+            <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Built-in App Protections</h2>
           </div>
-          <div className="mt-4 divide-y divide-pink-100">
+          <div className="mt-4 divide-y divide-[#1C3254]">
             {protectionItems.map((item) => (
               <div key={item.label} className="py-2.5 flex items-start justify-between gap-3">
                 <div>
-                  <div className="text-sm font-medium text-[#2D1628]">{item.label}</div>
-                  <div className="text-xs text-[#6B4A62]">{item.desc}</div>
+                  <div className="text-sm font-medium text-[#F1F5F9]">{item.label}</div>
+                  <div className="text-xs text-[#94A3B8]">{item.desc}</div>
                 </div>
-                <span className={`text-xs font-semibold shrink-0 ${item.active ? 'text-emerald-700' : 'text-rose-700'}`}>
+                <span className={`text-xs font-semibold shrink-0 ${item.active ? 'text-emerald-300' : 'text-rose-300'}`}>
                   {item.active ? 'Active' : 'Off'}
                 </span>
               </div>

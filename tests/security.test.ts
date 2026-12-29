@@ -223,7 +223,73 @@ test('WhatsApp APK/hijack, Email Reply-To/attachment, and Call/UPI scams trigger
   assert.ok(savedWa.scanId);
   assert.ok(savedCall.scanId);
   assert.equal(testDb.getScansForUser(user.id).length, 2);
+
+  const other = testDb.createUser({
+    name: 'Other User',
+    email: 'other@example.com',
+    passwordHash: hashPassword('StrongPass!2026'),
+  });
+  testDb.saveFeedback({ scanId: savedWa.scanId, userId: user.id, verdict: 'accurate', notes: 'Caught APK lure' });
+
+  const summary = testDb.getDatabaseSummaryForUser(user.id);
+  assert.equal(summary.scanCount, 2);
+  assert.equal(summary.feedbackCount, 1);
+  assert.equal(testDb.getFeedbackForUser(other.id).length, 0);
+  assert.equal(testDb.deleteAllScansForUser(other.id), 0);
+  assert.equal(testDb.deleteAllScansForUser(user.id), 2);
+  assert.equal(testDb.getScansForUser(user.id).length, 0);
   testDb.close();
 });
+
+test('Login session tracking records active logins, enforces logout/revocation, and omits password hashes', () => {
+  const testDb = new AppDatabase(':memory:');
+  const hash = hashPassword('StrongPass!2026');
+  const admin = testDb.createUser({ name: 'Admin User', email: 'admin@example.com', passwordHash: hash, role: 'admin' });
+  const member = testDb.createUser({ name: 'Member User', email: 'member@example.com', passwordHash: hash, role: 'user' });
+
+  const adminSes = testDb.createLoginSession({
+    userId: admin.id,
+    userName: admin.name,
+    email: admin.email,
+    role: admin.role,
+    eventType: 'login',
+    deviceLabel: 'Chrome · Windows',
+  });
+  const memberSes = testDb.createLoginSession({
+    userId: member.id,
+    userName: member.name,
+    email: member.email,
+    role: member.role,
+    eventType: 'login',
+    deviceLabel: 'Safari · iPhone',
+  });
+
+  assert.equal(testDb.getActiveLoginSessions().length, 2);
+  assert.equal(testDb.getLoginHistory().length, 2);
+
+  // User cannot end another user's session via endLoginSessionForUser
+  assert.equal(testDb.endLoginSessionForUser(adminSes.id, member.id), false);
+  assert.equal(testDb.getLoginSessionById(adminSes.id)?.status, 'active');
+
+  // Admin revoking member's session immediately closes it
+  assert.equal(testDb.endLoginSession(memberSes.id, 'revoked'), true);
+  assert.equal(testDb.getLoginSessionById(memberSes.id)?.status, 'revoked');
+  assert.equal(testDb.getActiveLoginSessions().length, 1);
+
+  // Registered user summary never includes password hashes
+  const summaries = testDb.getRegisteredUsersSummary();
+  assert.equal(summaries.length, 2);
+  assert.equal('password_hash' in summaries[0], false);
+
+  const stats = testDb.getAdminOverviewStats();
+  assert.equal(stats.activeSessionCount, 1);
+  assert.equal(stats.totalLoginEvents, 2);
+
+  // Own logout closes session
+  assert.equal(testDb.endLoginSessionForUser(adminSes.id, admin.id), true);
+  assert.equal(testDb.getActiveLoginSessions().length, 0);
+  testDb.close();
+});
+
 
 

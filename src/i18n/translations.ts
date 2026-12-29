@@ -15,6 +15,7 @@ export const TRANSLATIONS: Record<
       url: string;
       screenshot: string;
       history: string;
+      database: string;
       assistant: string;
       awareness: string;
       admin: string;
@@ -94,7 +95,8 @@ export const TRANSLATIONS: Record<
       url: 'URL Scanner',
       screenshot: 'Screenshot & QR',
       history: 'Scan History',
-      assistant: 'AI Assistant',
+      database: 'Database',
+      assistant: 'Phishing Assistant',
       awareness: 'Awareness & Quiz',
       admin: 'Admin & MCP',
       profile: 'Profile',
@@ -175,7 +177,8 @@ export const TRANSLATIONS: Record<
       url: 'URL స్కానర్',
       screenshot: 'స్క్రీన్‌షాట్ & QR',
       history: 'స్కాన్ చరిత్ర',
-      assistant: 'AI సహాయకుడు',
+      database: 'డేటాబేస్',
+      assistant: 'ఫిషింగ్ సహాయకుడు',
       awareness: 'అవగాహన & క్విజ్',
       admin: 'అడ్మిన్ & MCP',
       profile: 'ప్రొఫైల్',

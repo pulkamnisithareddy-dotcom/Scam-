@@ -1,4 +1,6 @@
-# SurakshaNetra AI Agent — Scam & Phishing Detection Assistant (PS-08)
+# SurakshaNetra AI Agent — Scam & Phishing Detection Assistant
+
+**Team:** Team Nova
 
 SurakshaNetra is an agentic cybersecurity assistant built with **React**, **Express (TypeScript)**, **SQLite**, **Google Gemini (`@google/genai`)**, and the **official Model Context Protocol SDK (`@modelcontextprotocol/sdk`)**.
 

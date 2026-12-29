@@ -58,6 +58,20 @@ export interface ToolLogRecord {
   created_at: string;
 }
 
+export interface LoginSessionRecord {
+  id: string;
+  user_id: string;
+  user_name: string;
+  email: string;
+  role: 'user' | 'admin';
+  event_type: 'login' | 'register' | 'admin_claim';
+  status: 'active' | 'logged_out' | 'revoked';
+  device_label: string;
+  login_at: string;
+  last_seen_at: string;
+  logout_at: string | null;
+}
+
 export class AppDatabase {
   public readonly db: DatabaseSync;
   public readonly dbPath: string;
@@ -148,9 +162,26 @@ export class AppDatabase {
         updated_at TEXT NOT NULL
       );
 
+      CREATE TABLE IF NOT EXISTS login_sessions (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL,
+        user_name TEXT NOT NULL,
+        email TEXT NOT NULL,
+        role TEXT NOT NULL CHECK(role IN ('user', 'admin')),
+        event_type TEXT NOT NULL CHECK(event_type IN ('login', 'register', 'admin_claim')),
+        status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active', 'logged_out', 'revoked')),
+        device_label TEXT NOT NULL DEFAULT 'Browser',
+        login_at TEXT NOT NULL,
+        last_seen_at TEXT NOT NULL,
+        logout_at TEXT,
+        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+      );
+
       CREATE INDEX IF NOT EXISTS idx_scans_user_created ON scans(user_id, created_at DESC);
       CREATE INDEX IF NOT EXISTS idx_signals_scan ON signals(scan_id);
       CREATE INDEX IF NOT EXISTS idx_logs_created ON tool_execution_logs(created_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_login_sessions_status ON login_sessions(status, last_seen_at DESC);
+      CREATE INDEX IF NOT EXISTS idx_login_sessions_login_at ON login_sessions(login_at DESC);
     `);
 
     // Ensure existing databases seamlessly receive Security Guard preference columns
@@ -426,6 +457,66 @@ export class AppDatabase {
     return Number(result.changes) > 0;
   }
 
+  public deleteAllScansForUser(userId: string): number {
+    const stmt = this.db.prepare('DELETE FROM scans WHERE user_id = ?');
+    const result = stmt.run(userId);
+    return Number(result.changes);
+  }
+
+  public getSignalsForUser(userId: string, limit = 100): Array<SignalRecord & { input_type: string; created_at: string }> {
+    const safeLimit = Math.min(Math.max(limit, 1), 200);
+    const stmt = this.db.prepare(`
+      SELECT sig.*, sc.input_type, sc.created_at
+      FROM signals sig
+      INNER JOIN scans sc ON sc.id = sig.scan_id
+      WHERE sc.user_id = ?
+      ORDER BY sc.created_at DESC, sig.weight DESC
+      LIMIT ?
+    `);
+    return stmt.all(userId, safeLimit) as unknown as Array<SignalRecord & { input_type: string; created_at: string }>;
+  }
+
+  public getFeedbackForUser(
+    userId: string,
+    limit = 100
+  ): Array<{ id: string; scan_id: string; verdict: string; notes: string; created_at: string; input_type: string; risk_level: string }> {
+    const safeLimit = Math.min(Math.max(limit, 1), 200);
+    const stmt = this.db.prepare(`
+      SELECT f.id, f.scan_id, f.verdict, f.notes, f.created_at, sc.input_type, sc.risk_level
+      FROM feedback f
+      INNER JOIN scans sc ON sc.id = f.scan_id
+      WHERE f.user_id = ?
+      ORDER BY f.created_at DESC
+      LIMIT ?
+    `);
+    return stmt.all(userId, safeLimit) as unknown as Array<{
+      id: string;
+      scan_id: string;
+      verdict: string;
+      notes: string;
+      created_at: string;
+      input_type: string;
+      risk_level: string;
+    }>;
+  }
+
+  public getDatabaseSummaryForUser(userId: string) {
+    const scanCount = (this.db.prepare('SELECT COUNT(*) AS c FROM scans WHERE user_id = ?').get(userId) as { c: number }).c;
+    const signalCount = (
+      this.db
+        .prepare('SELECT COUNT(*) AS c FROM signals sig INNER JOIN scans sc ON sc.id = sig.scan_id WHERE sc.user_id = ?')
+        .get(userId) as { c: number }
+    ).c;
+    const feedbackCount = (
+      this.db.prepare('SELECT COUNT(*) AS c FROM feedback WHERE user_id = ?').get(userId) as { c: number }
+    ).c;
+    const byChannel = this.db
+      .prepare('SELECT input_type AS channel, COUNT(*) AS count FROM scans WHERE user_id = ? GROUP BY input_type ORDER BY count DESC')
+      .all(userId) as unknown as Array<{ channel: string; count: number }>;
+
+    return { scanCount, signalCount, feedbackCount, byChannel };
+  }
+
   public getDashboardStatsForUser(userId: string) {
     const totalsStmt = this.db.prepare(`
       SELECT
@@ -502,8 +593,139 @@ export class AppDatabase {
     return stmt.all(Math.min(Math.max(limit, 1), 200)) as unknown as ToolLogRecord[];
   }
 
+  public createLoginSession(params: {
+    userId: string;
+    userName: string;
+    email: string;
+    role: 'user' | 'admin';
+    eventType: 'login' | 'register' | 'admin_claim';
+    deviceLabel: string;
+  }): LoginSessionRecord {
+    const id = generateId('ses');
+    const now = new Date().toISOString();
+    const safeDevice = (params.deviceLabel || 'Browser').slice(0, 80);
+    const stmt = this.db.prepare(`
+      INSERT INTO login_sessions (
+        id, user_id, user_name, email, role, event_type, status, device_label, login_at, last_seen_at, logout_at
+      ) VALUES (?, ?, ?, ?, ?, ?, 'active', ?, ?, ?, NULL)
+    `);
+    stmt.run(id, params.userId, params.userName.trim(), params.email.trim().toLowerCase(), params.role, params.eventType, safeDevice, now, now);
+    return {
+      id,
+      user_id: params.userId,
+      user_name: params.userName.trim(),
+      email: params.email.trim().toLowerCase(),
+      role: params.role,
+      event_type: params.eventType,
+      status: 'active',
+      device_label: safeDevice,
+      login_at: now,
+      last_seen_at: now,
+      logout_at: null,
+    };
+  }
+
+  public getLoginSessionById(sessionId: string): LoginSessionRecord | null {
+    const stmt = this.db.prepare('SELECT * FROM login_sessions WHERE id = ?');
+    const row = stmt.get(sessionId) as LoginSessionRecord | undefined;
+    return row ?? null;
+  }
+
+  public touchLoginSession(sessionId: string): void {
+    const now = new Date().toISOString();
+    const cutoff = new Date(Date.now() - 30_000).toISOString();
+    const stmt = this.db.prepare(
+      "UPDATE login_sessions SET last_seen_at = ? WHERE id = ? AND status = 'active' AND last_seen_at < ?"
+    );
+    stmt.run(now, sessionId, cutoff);
+  }
+
+  public endLoginSession(sessionId: string, reason: 'logged_out' | 'revoked'): boolean {
+    const now = new Date().toISOString();
+    const stmt = this.db.prepare(
+      "UPDATE login_sessions SET status = ?, logout_at = ?, last_seen_at = ? WHERE id = ? AND status = 'active'"
+    );
+    const res = stmt.run(reason, now, now, sessionId);
+    return Number(res.changes) > 0;
+  }
+
+  public endLoginSessionForUser(sessionId: string, userId: string): boolean {
+    const now = new Date().toISOString();
+    const stmt = this.db.prepare(
+      "UPDATE login_sessions SET status = 'logged_out', logout_at = ?, last_seen_at = ? WHERE id = ? AND user_id = ? AND status = 'active'"
+    );
+    const res = stmt.run(now, now, sessionId, userId);
+    return Number(res.changes) > 0;
+  }
+
+  public getActiveLoginSessions(limit = 100): LoginSessionRecord[] {
+    const safeLimit = Math.min(Math.max(limit, 1), 200);
+    const stmt = this.db.prepare(`
+      SELECT ls.id, ls.user_id, u.name AS user_name, u.email, u.role, ls.event_type, ls.status,
+             ls.device_label, ls.login_at, ls.last_seen_at, ls.logout_at
+      FROM login_sessions ls
+      INNER JOIN users u ON u.id = ls.user_id
+      WHERE ls.status = 'active'
+      ORDER BY ls.last_seen_at DESC
+      LIMIT ?
+    `);
+    return stmt.all(safeLimit) as unknown as LoginSessionRecord[];
+  }
+
+  public getLoginHistory(limit = 100): LoginSessionRecord[] {
+    const safeLimit = Math.min(Math.max(limit, 1), 200);
+    const stmt = this.db.prepare(`
+      SELECT ls.id, ls.user_id, u.name AS user_name, u.email, u.role, ls.event_type, ls.status,
+             ls.device_label, ls.login_at, ls.last_seen_at, ls.logout_at
+      FROM login_sessions ls
+      INNER JOIN users u ON u.id = ls.user_id
+      ORDER BY ls.login_at DESC
+      LIMIT ?
+    `);
+    return stmt.all(safeLimit) as unknown as LoginSessionRecord[];
+  }
+
+  public getRegisteredUsersSummary(): Array<{
+    id: string;
+    name: string;
+    email: string;
+    role: 'user' | 'admin';
+    createdAt: string;
+    lastLoginAt: string | null;
+    activeSessions: number;
+  }> {
+    const stmt = this.db.prepare(`
+      SELECT
+        u.id,
+        u.name,
+        u.email,
+        u.role,
+        u.created_at AS createdAt,
+        MAX(ls.login_at) AS lastLoginAt,
+        SUM(CASE WHEN ls.status = 'active' THEN 1 ELSE 0 END) AS activeSessions
+      FROM users u
+      LEFT JOIN login_sessions ls ON ls.user_id = u.id
+      GROUP BY u.id
+      ORDER BY activeSessions DESC, COALESCE(MAX(ls.login_at), u.created_at) DESC
+    `);
+    const rows = stmt.all() as unknown as Array<{
+      id: string;
+      name: string;
+      email: string;
+      role: 'user' | 'admin';
+      createdAt: string;
+      lastLoginAt: string | null;
+      activeSessions: number | null;
+    }>;
+    return rows.map((r) => ({ ...r, activeSessions: r.activeSessions ?? 0 }));
+  }
+
   public getAdminOverviewStats() {
     const userCount = (this.db.prepare('SELECT COUNT(*) AS c FROM users').get() as { c: number }).c;
+    const activeSessionCount = (
+      this.db.prepare("SELECT COUNT(*) AS c FROM login_sessions WHERE status = 'active'").get() as { c: number }
+    ).c;
+    const totalLoginEvents = (this.db.prepare('SELECT COUNT(*) AS c FROM login_sessions').get() as { c: number }).c;
     const scanTotals = this.db.prepare(`
       SELECT
         COUNT(*) AS totalScans,
@@ -536,6 +758,8 @@ export class AppDatabase {
 
     return {
       userCount,
+      activeSessionCount,
+      totalLoginEvents,
       totalScans: scanTotals?.totalScans ?? 0,
       highRisk: scanTotals?.highRisk ?? 0,
       mediumRisk: scanTotals?.mediumRisk ?? 0,

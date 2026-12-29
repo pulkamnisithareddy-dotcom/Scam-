@@ -145,72 +145,72 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
       title: 'WhatsApp Shield',
       desc: 'Catch fake .apk invites, 6-digit hijack codes & job groups',
       Icon: MessageCircle,
-      bg: 'bg-emerald-50',
-      border: 'border-emerald-300 hover:border-emerald-500',
-      iconBox: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+      bg: 'bg-emerald-950/50',
+      border: 'border-emerald-500/45 hover:border-emerald-500',
+      iconBox: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/35',
     },
     {
       view: 'sms',
       title: 'SMS & Text Shield',
       desc: 'Check OTP lures, KYC/FASTag threats & urgency texts',
       Icon: MessageSquareText,
-      bg: 'bg-rose-50',
-      border: 'border-rose-300 hover:border-rose-500',
-      iconBox: 'bg-rose-100 text-rose-700 border-rose-200',
+      bg: 'bg-rose-950/50',
+      border: 'border-rose-500/45 hover:border-rose-500',
+      iconBox: 'bg-rose-500/20 text-rose-300 border-rose-500/35',
     },
     {
       view: 'email',
       title: 'Email Shield',
       desc: 'Spot Reply-To spoofing, risky attachments & fake invoices',
       Icon: Mail,
-      bg: 'bg-violet-50',
-      border: 'border-violet-300 hover:border-violet-500',
-      iconBox: 'bg-violet-100 text-violet-700 border-violet-200',
+      bg: 'bg-violet-950/50',
+      border: 'border-violet-500/45 hover:border-violet-500',
+      iconBox: 'bg-violet-500/20 text-violet-300 border-violet-500/35',
     },
     {
       view: 'call',
       title: 'Call & UPI Shield',
       desc: 'Detect digital arrest scares, courier scams & PIN traps',
       Icon: PhoneCall,
-      bg: 'bg-sky-50',
-      border: 'border-sky-300 hover:border-sky-500',
-      iconBox: 'bg-sky-100 text-sky-700 border-sky-200',
+      bg: 'bg-sky-950/50',
+      border: 'border-sky-500/45 hover:border-sky-500',
+      iconBox: 'bg-sky-500/20 text-sky-300 border-sky-500/35',
     },
     {
       view: 'url',
       title: 'URL & Link Check',
       desc: 'Offline hostname and lookalike inspection (never opened)',
       Icon: Link2,
-      bg: 'bg-teal-50',
-      border: 'border-teal-300 hover:border-teal-500',
-      iconBox: 'bg-teal-100 text-teal-700 border-teal-200',
+      bg: 'bg-teal-950/50',
+      border: 'border-teal-500/45 hover:border-teal-500',
+      iconBox: 'bg-teal-500/20 text-teal-300 border-teal-500/35',
     },
     {
       view: 'screenshot',
       title: 'Screenshot & QR',
       desc: 'OCR text extraction and safe local QR decoding',
       Icon: ScanLine,
-      bg: 'bg-amber-50',
-      border: 'border-amber-300 hover:border-amber-500',
-      iconBox: 'bg-amber-100 text-amber-700 border-amber-200',
+      bg: 'bg-amber-950/45',
+      border: 'border-amber-500/45 hover:border-amber-500',
+      iconBox: 'bg-amber-500/20 text-amber-300 border-amber-500/35',
     },
   ];
 
   return (
     <div className="space-y-8">
       <div>
-        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#2D1628]">{t.title}</h1>
-        <p className="mt-1.5 text-sm text-[#6B4A62]">{t.subtitle}</p>
+        <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#F1F5F9]">{t.title}</h1>
+        <p className="mt-1.5 text-sm text-[#94A3B8]">{t.subtitle}</p>
       </div>
 
       {/* One-Click Quick Check Bar */}
-      <form onSubmit={handleQuickCheck} className="rounded-2xl border border-pink-300 bg-white p-5 space-y-3">
+      <form onSubmit={handleQuickCheck} className="rounded-2xl border border-[#2D5086] bg-[#112440] p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#2D1628]">
-            <Zap className="h-4 w-4 text-pink-600" aria-hidden="true" />
+          <div className="inline-flex items-center gap-2 text-sm font-semibold text-[#F1F5F9]">
+            <Zap className="h-4 w-4 text-sky-400" aria-hidden="true" />
             <span>{language === 'te' ? 'ఒకే క్లిక్ త్వరిత తనిఖీ' : 'One-Click Quick Check'}</span>
           </div>
-          <span className="text-xs text-[#6B4A62]">
+          <span className="text-xs text-[#94A3B8]">
             {language === 'te' ? 'WhatsApp, SMS, Email, Call లేదా URL ని గుర్తిస్తుంది' : 'Auto-detects WhatsApp, SMS, Email, Call, or URL'}
           </span>
         </div>
@@ -218,12 +218,12 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
         {/* Color-Coded Channel Selector */}
         <div className="flex flex-wrap gap-1.5">
           {[
-            { id: 'auto' as const, label: 'Auto-Detect', cls: 'bg-pink-100 text-pink-800 border-pink-300', activeCls: 'bg-pink-600 text-white border-pink-600' },
-            { id: 'whatsapp' as const, label: 'WhatsApp', cls: 'bg-emerald-50 text-emerald-800 border-emerald-300', activeCls: 'bg-emerald-600 text-white border-emerald-600' },
-            { id: 'sms' as const, label: 'SMS / Text', cls: 'bg-rose-50 text-rose-800 border-rose-300', activeCls: 'bg-rose-600 text-white border-rose-600' },
-            { id: 'email' as const, label: 'Email', cls: 'bg-violet-50 text-violet-800 border-violet-300', activeCls: 'bg-violet-600 text-white border-violet-600' },
-            { id: 'call' as const, label: 'Call / UPI', cls: 'bg-sky-50 text-sky-800 border-sky-300', activeCls: 'bg-sky-600 text-white border-sky-600' },
-            { id: 'url' as const, label: 'URL', cls: 'bg-teal-50 text-teal-800 border-teal-300', activeCls: 'bg-teal-600 text-white border-teal-600' },
+            { id: 'auto' as const, label: 'Auto-Detect', cls: 'bg-sky-500/20 text-sky-200 border-[#2D5086]', activeCls: 'bg-sky-500 text-white border-sky-400' },
+            { id: 'whatsapp' as const, label: 'WhatsApp', cls: 'bg-emerald-950/50 text-emerald-200 border-emerald-500/45', activeCls: 'bg-emerald-600 text-white border-emerald-600' },
+            { id: 'sms' as const, label: 'SMS / Text', cls: 'bg-rose-950/50 text-rose-200 border-rose-500/45', activeCls: 'bg-rose-600 text-white border-rose-600' },
+            { id: 'email' as const, label: 'Email', cls: 'bg-violet-950/50 text-violet-200 border-violet-500/45', activeCls: 'bg-violet-600 text-white border-violet-600' },
+            { id: 'call' as const, label: 'Call / UPI', cls: 'bg-sky-950/50 text-sky-200 border-sky-500/45', activeCls: 'bg-sky-600 text-white border-sky-600' },
+            { id: 'url' as const, label: 'URL', cls: 'bg-teal-950/50 text-teal-200 border-teal-500/45', activeCls: 'bg-teal-600 text-white border-teal-600' },
           ].map((opt) => (
             <button
               key={opt.id}
@@ -248,13 +248,13 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
                 ? 'ఏదైనా WhatsApp, SMS, Email లేదా లింక్ ని ఇక్కడ పేస్ట్ చేయండి...'
                 : 'Paste any WhatsApp forward, SMS, email, call script, or link here...'
             }
-            className="flex-1 rounded-lg border border-pink-200 bg-[#FFF8FB] px-3.5 py-2.5 text-sm text-[#2D1628] placeholder:text-[#9D7893] focus:border-pink-500 focus:outline-none"
+            className="flex-1 rounded-lg border border-[#233F6B] bg-[#0B1930] px-3.5 py-2.5 text-sm text-[#F1F5F9] placeholder:text-[#647D9E] focus:border-sky-400 focus:outline-none"
           />
           <div className="flex items-center gap-2 shrink-0">
             <button
               type="button"
               onClick={() => void handleQuickPaste()}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-pink-200 bg-[#FFF5FA] px-3 py-2.5 text-xs font-semibold text-pink-800 hover:bg-pink-100 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#233F6B] bg-[#0D1E38] px-3 py-2.5 text-xs font-semibold text-sky-200 hover:bg-sky-500/20 transition-colors whitespace-nowrap"
             >
               <ClipboardPaste className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Paste</span>
@@ -262,18 +262,18 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
             <button
               type="submit"
               disabled={quickScanning || !quickInput.trim()}
-              className="inline-flex items-center gap-1.5 rounded-lg bg-pink-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-pink-700 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white hover:bg-sky-400 disabled:opacity-50 transition-colors whitespace-nowrap"
             >
               {quickScanning && <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />}
               <span>{quickScanning ? 'Checking...' : 'Check Now'}</span>
             </button>
           </div>
         </div>
-        {quickError && <div className="text-xs text-rose-700">{quickError}</div>}
+        {quickError && <div className="text-xs text-rose-300">{quickError}</div>}
       </form>
 
       {error && (
-        <div role="alert" className="rounded-xl border border-rose-300 bg-rose-50 p-4 text-sm text-rose-800">
+        <div role="alert" className="rounded-xl border border-rose-500/45 bg-rose-950/50 p-4 text-sm text-rose-200">
           {error}
         </div>
       )}
@@ -281,15 +281,15 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
       {/* KPI Strip */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {[
-          { label: t.totalScans, value: stats?.totalScans ?? 0, bg: 'bg-white border-pink-200', accent: 'text-pink-700' },
-          { label: t.highRisk, value: stats?.highRiskAlerts ?? 0, bg: 'bg-rose-50 border-rose-200', accent: 'text-rose-700' },
-          { label: t.mediumRisk, value: stats?.mediumRiskAlerts ?? 0, bg: 'bg-amber-50 border-amber-200', accent: 'text-amber-700' },
-          { label: t.lowRisk, value: stats?.lowRiskScans ?? 0, bg: 'bg-emerald-50 border-emerald-200', accent: 'text-emerald-700' },
+          { label: t.totalScans, value: stats?.totalScans ?? 0, bg: 'bg-[#112440] border-[#233F6B]', accent: 'text-sky-300' },
+          { label: t.highRisk, value: stats?.highRiskAlerts ?? 0, bg: 'bg-rose-950/50 border-rose-500/35', accent: 'text-rose-300' },
+          { label: t.mediumRisk, value: stats?.mediumRiskAlerts ?? 0, bg: 'bg-amber-950/45 border-amber-500/35', accent: 'text-amber-300' },
+          { label: t.lowRisk, value: stats?.lowRiskScans ?? 0, bg: 'bg-emerald-950/50 border-emerald-500/35', accent: 'text-emerald-300' },
         ].map((metric) => (
           <div key={metric.label} className={`rounded-xl border ${metric.bg} p-5 sm:p-6`}>
-            <div className="text-xs font-medium text-[#6B4A62]">{metric.label}</div>
+            <div className="text-xs font-medium text-[#94A3B8]">{metric.label}</div>
             {loading ? (
-              <div className="mt-3 h-8 w-16 animate-pulse rounded bg-pink-100" />
+              <div className="mt-3 h-8 w-16 animate-pulse rounded bg-sky-500/20" />
             ) : (
               <div className={`mt-2 font-mono text-3xl font-bold tabular-nums ${metric.accent}`}>
                 {metric.value}
@@ -301,7 +301,7 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
 
       {/* Quick Scanners */}
       <div>
-        <h2 className="font-display text-base font-semibold text-[#2D1628] mb-4">{t.quickScan}</h2>
+        <h2 className="font-display text-base font-semibold text-[#F1F5F9] mb-4">{t.quickScan}</h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
           {quickScanners.map((sc) => (
             <button
@@ -313,10 +313,10 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
                 <span className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border ${sc.iconBox}`}>
                   <sc.Icon className="h-4.5 w-4.5" aria-hidden="true" />
                 </span>
-                <ArrowRight className="h-4 w-4 text-[#8B6B82] transition-transform group-hover:translate-x-0.5 group-hover:text-pink-700" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 text-[#7D93B2] transition-transform group-hover:translate-x-0.5 group-hover:text-sky-300" aria-hidden="true" />
               </div>
-              <div className="mt-3.5 font-display text-sm font-semibold text-[#2D1628]">{sc.title}</div>
-              <div className="mt-1 text-xs leading-relaxed text-[#5A3550]">{sc.desc}</div>
+              <div className="mt-3.5 font-display text-sm font-semibold text-[#F1F5F9]">{sc.title}</div>
+              <div className="mt-1 text-xs leading-relaxed text-[#CBD5E1]">{sc.desc}</div>
             </button>
           ))}
         </div>
@@ -324,26 +324,26 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
 
       {/* Chart + Recent Activity */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
-        <div className="lg:col-span-5 rounded-xl border border-pink-200 bg-white p-6 flex flex-col">
+        <div className="lg:col-span-5 rounded-xl border border-[#233F6B] bg-[#112440] p-6 flex flex-col">
           <div className="flex items-baseline justify-between">
-            <h2 className="font-display text-base font-semibold text-[#2D1628]">Risk Distribution</h2>
-            <span className="font-mono text-xs text-[#6B4A62] tabular-nums">
+            <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Risk Distribution</h2>
+            <span className="font-mono text-xs text-[#94A3B8] tabular-nums">
               Avg score: {stats?.avgRiskScore ?? 0}/100
             </span>
           </div>
           <div className="mt-6 h-56 w-full flex-1">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={riskChartData} margin={{ top: 8, right: 8, left: -24, bottom: 0 }}>
-                <XAxis dataKey="name" tick={{ fill: '#5A3550', fontSize: 12 }} axisLine={false} tickLine={false} />
-                <YAxis allowDecimals={false} tick={{ fill: '#8B6B82', fontSize: 11 }} axisLine={false} tickLine={false} />
+                <XAxis dataKey="name" tick={{ fill: '#CBD5E1', fontSize: 12 }} axisLine={false} tickLine={false} />
+                <YAxis allowDecimals={false} tick={{ fill: '#94A3B8', fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip
-                  cursor={{ fill: 'rgba(236, 72, 153, 0.08)' }}
+                  cursor={{ fill: 'rgba(56, 189, 248, 0.12)' }}
                   contentStyle={{
-                    backgroundColor: '#FFFFFF',
-                    border: '1px solid #FBCFE8',
+                    backgroundColor: '#0F2038',
+                    border: '1px solid #233F6B',
                     borderRadius: 8,
                     fontSize: 12,
-                    color: '#2D1628',
+                    color: '#F1F5F9',
                   }}
                 />
                 <Bar dataKey="count" radius={[6, 6, 0, 0]} maxBarSize={44}>
@@ -356,12 +356,12 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
           </div>
         </div>
 
-        <div className="lg:col-span-7 rounded-xl border border-pink-200 bg-white flex flex-col">
-          <div className="flex items-center justify-between px-6 py-4 border-b border-pink-100">
-            <h2 className="font-display text-base font-semibold text-[#2D1628]">{t.recentActivity}</h2>
+        <div className="lg:col-span-7 rounded-xl border border-[#233F6B] bg-[#112440] flex flex-col">
+          <div className="flex items-center justify-between px-6 py-4 border-b border-[#1C3254]">
+            <h2 className="font-display text-base font-semibold text-[#F1F5F9]">{t.recentActivity}</h2>
             <button
               onClick={() => onNavigate('history')}
-              className="text-xs font-semibold text-pink-700 hover:text-pink-800"
+              className="text-xs font-semibold text-sky-300 hover:text-sky-200"
             >
               View all
             </button>
@@ -370,22 +370,22 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
           {loading ? (
             <div className="p-6 space-y-3">
               {[1, 2, 3].map((i) => (
-                <div key={i} className="h-12 animate-pulse rounded-lg bg-pink-50" />
+                <div key={i} className="h-12 animate-pulse rounded-lg bg-[#132948]" />
               ))}
             </div>
           ) : recent.length === 0 ? (
             <div className="flex-1 flex flex-col items-center justify-center p-10 text-center">
-              <div className="font-display text-base font-semibold text-[#2D1628]">{t.emptyTitle}</div>
-              <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#6B4A62]">{t.emptyDesc}</p>
+              <div className="font-display text-base font-semibold text-[#F1F5F9]">{t.emptyTitle}</div>
+              <p className="mt-2 max-w-sm text-xs leading-relaxed text-[#94A3B8]">{t.emptyDesc}</p>
               <button
                 onClick={() => onNavigate('sms')}
-                className="mt-5 rounded-lg bg-pink-600 px-4 py-2 text-xs font-semibold text-white hover:bg-pink-700 transition-colors"
+                className="mt-5 rounded-lg bg-sky-500 px-4 py-2 text-xs font-semibold text-white hover:bg-sky-400 transition-colors"
               >
                 {t.runFirstScan}
               </button>
             </div>
           ) : (
-            <div className="divide-y divide-pink-100">
+            <div className="divide-y divide-[#1C3254]">
               {recent.map((scan) => {
                 const ch = getChannelStyle(scan.inputType);
                 const ChIcon = ch.Icon;
@@ -393,11 +393,11 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
                   <button
                     key={scan.scanId}
                     onClick={() => onOpenReport(scan)}
-                    className="w-full px-6 py-3.5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-pink-50/70 transition-colors"
+                    className="w-full px-6 py-3.5 text-left flex flex-col sm:flex-row sm:items-center justify-between gap-2 hover:bg-sky-500/10 transition-colors"
                   >
                     <div className="min-w-0 flex-1">
-                      <div className="truncate text-sm text-[#2D1628]">{scan.maskedInput}</div>
-                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#6B4A62]">
+                      <div className="truncate text-sm text-[#F1F5F9]">{scan.maskedInput}</div>
+                      <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#94A3B8]">
                         <span className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 font-mono text-[10px] font-semibold uppercase ${ch.chipClass}`}>
                           <ChIcon className="h-3 w-3" aria-hidden="true" />
                           <span>{ch.shortLabel}</span>
@@ -415,13 +415,13 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
       </div>
 
       {/* Instant Official Website Lookup */}
-      <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-6 space-y-4">
+      <div className="rounded-xl border border-teal-500/35 bg-teal-950/45 p-6 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <SearchCheck className="h-5 w-5 text-teal-700" aria-hidden="true" />
+            <SearchCheck className="h-5 w-5 text-teal-300" aria-hidden="true" />
             <div>
-              <h2 className="font-display text-base font-semibold text-[#2D1628]">Official Website Quick Lookup</h2>
-              <p className="text-xs text-[#5A3550]">Compare suspicious links against genuine bank &amp; government domains.</p>
+              <h2 className="font-display text-base font-semibold text-[#F1F5F9]">Official Website Quick Lookup</h2>
+              <p className="text-xs text-[#CBD5E1]">Compare suspicious links against genuine bank &amp; government domains.</p>
             </div>
           </div>
           <input
@@ -429,15 +429,15 @@ export function Dashboard({ language, onNavigate, onOpenReport }: DashboardProps
             value={brandQuery}
             onChange={(e) => setBrandQuery(e.target.value)}
             placeholder="Search bank or portal..."
-            className="sm:w-56 rounded-lg border border-teal-200 bg-white px-3 py-2 text-xs text-[#2D1628] placeholder:text-[#8B6B82] focus:border-teal-500 focus:outline-none"
+            className="sm:w-56 rounded-lg border border-teal-500/35 bg-[#112440] px-3 py-2 text-xs text-[#F1F5F9] placeholder:text-[#7D93B2] focus:border-teal-500 focus:outline-none"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
           {filteredBrands.map((item) => (
-            <div key={item.brand} className="rounded-lg border border-teal-200/80 bg-white px-3.5 py-2.5">
-              <div className="text-xs font-semibold text-[#2D1628]">{item.brand}</div>
-              <div className="mt-0.5 font-mono text-[11px] text-teal-800 truncate">{item.domain}</div>
+            <div key={item.brand} className="rounded-lg border border-teal-500/35 bg-[#112440] px-3.5 py-2.5">
+              <div className="text-xs font-semibold text-[#F1F5F9]">{item.brand}</div>
+              <div className="mt-0.5 font-mono text-[11px] text-teal-200 truncate">{item.domain}</div>
             </div>
           ))}
         </div>
